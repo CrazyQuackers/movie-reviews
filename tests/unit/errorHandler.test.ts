@@ -52,7 +52,7 @@ describe('errorHandler', () => {
 
   it('maps a Mongoose ValidationError to 400 with per-field details', async () => {
     const Thing = mongoose.model('ErrorHandlerThing', new mongoose.Schema({ name: { type: String, required: true } }));
-    const validationError = new Thing({}).validateSync();
+    const validationError: unknown = await new Thing({}).validate().catch((err: unknown) => err);
     const app = appWith((a) =>
       a.get('/x', () => {
         throw validationError;
@@ -88,6 +88,17 @@ describe('errorHandler', () => {
     );
     const res = await request(app).post('/x').set('Content-Type', 'application/json').send('{bad');
     expect(res.status).toBe(400);
+  });
+
+  it('maps a body over the size limit to 413', async () => {
+    const app = appWith((a) =>
+      a.post('/x', (_req, res) => {
+        res.sendStatus(204);
+      }),
+    );
+    const res = await request(app).post('/x').send({ text: 'x'.repeat(200_000) });
+    expect(res.status).toBe(413);
+    expect(res.body).toEqual({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' } });
   });
 });
 
