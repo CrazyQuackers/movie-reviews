@@ -84,7 +84,7 @@ const router = Router();
  *       - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
  *     responses:
  *       200:
- *         description: A page of movies, newest first
+ *         description: A page of movies, newest first unless `sort` says otherwise
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/MovieList' }

@@ -21,7 +21,7 @@ const router = Router();
  *       type: object
  *       properties:
  *         user: { $ref: '#/components/schemas/User' }
- *         token: { type: string, description: 'JWT access token (valid 1h). Send as `Authorization: Bearer <token>`.' }
+ *         token: { type: string, description: 'JWT access token (valid 1h by default). Send as `Authorization: Bearer <token>`.' }
  */
 
 /**

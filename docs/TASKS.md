@@ -33,8 +33,8 @@ Swagger is already running at `/api-docs` (setup in `src/config/swagger.ts`). It
 - Check before opening the PR: `npm run dev:memory`, open http://localhost:3000/api-docs, try each route with **Try it out**. The startup log prints how many paths are documented.
 
 ## Joint (end)
-- [ ] Full API test pass across flows (register -> create movie -> review -> rating shows -> delete cascade)
-- [ ] Swagger review, README, final cleanup
+- [x] Full API test pass across flows (register -> create movie -> review -> rating shows -> delete cascade)
+- [x] Swagger review, README, final cleanup
 
 ## Dependency notes
 - M0 blocks everyone; A1 (real auth) blocks only B's final integration, not B's start.

@@ -9,6 +9,7 @@ const router = Router();
  * @openapi
  * /health:
  *   get:
+ *     tags: [Health]
  *     summary: Health check
  *     responses:
  *       200:

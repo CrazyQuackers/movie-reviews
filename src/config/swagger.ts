@@ -20,6 +20,7 @@ export const swaggerSpec = swaggerJsdoc({
       { name: 'Auth', description: 'Register and log in' },
       { name: 'Movies', description: 'Movie CRUD and search' },
       { name: 'Reviews', description: 'Reviews and ratings' },
+      { name: 'Health', description: 'Service status' },
     ],
     components: {
       securitySchemes: {

@@ -50,7 +50,7 @@ The raw OpenAPI spec is at `/api-docs.json`.
 
 | Command | What it does |
 |---|---|
-| `npm test` | All tests (unit, integration, API) |
+| `npm test` | All tests (unit, integration, API) with a coverage report in `coverage/` |
 | `npm run test:unit` / `test:integration` / `test:api` | One group only |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check of `src`, `tests` and `scripts` |
@@ -61,7 +61,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, type check, build and tes
 
 ## API overview
 
-GET endpoints are public. POST/PUT/DELETE need `Authorization: Bearer <token>`. Only the creator of a movie or review may change or delete it (403 otherwise). Full rules: [`docs/SPEC.md`](docs/SPEC.md).
+GET endpoints are public. POST/PUT/DELETE need `Authorization: Bearer <token>`. Only the creator of a movie or review may change or delete it (403 otherwise), except that a movie's owner may also delete any review on their movie. Full rules: [`docs/SPEC.md`](docs/SPEC.md).
 
 | Method | Path | Auth |
 |---|---|---|
@@ -75,13 +75,15 @@ GET endpoints are public. POST/PUT/DELETE need `Authorization: Bearer <token>`. 
 | PUT | `/reviews/:id` | review author |
 | DELETE | `/reviews/:id` | review author or movie owner |
 
+`GET /movies` accepts the filters `title`, `genre`, `year`, `director`, `actor` and `minRating`, plus `sort`, `page` and `limit`. Movie details and list items include `averageRating` (`null` without reviews) and `reviewCount`. Deleting a movie also deletes its reviews.
+
 All errors share one shape:
 
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "Validation failed", "details": [] } }
 ```
 
-Codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `INTERNAL_ERROR` (500).
+Codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `PAYLOAD_TOO_LARGE` (413), `INTERNAL_ERROR` (500).
 
 ## Project structure
 
@@ -96,6 +98,7 @@ src/
   middlewares/   requireAuth, validate, errorHandler
   validators/    Zod schemas
   errors/        AppError
+  types/         shared types and DTOs
   utils/         JWT helpers
 tests/           unit / integration / api
 scripts/         dev-memory.ts (local dev database)

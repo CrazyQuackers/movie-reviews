@@ -36,5 +36,5 @@
 List responses: `{ data: [...], page, limit, total }`. Movie list items also include `averageRating` and `reviewCount`.
 
 ## Status codes
-400 validation (invalid ObjectId too), 401 missing/invalid token, 403 not owner, 404 not found, 409 conflict, 500 unexpected.
+400 validation (invalid ObjectId too), 401 missing/invalid token, 403 not owner, 404 not found, 409 conflict, 413 request body too large, 500 unexpected.
 Error shape: `{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [...] } }`.

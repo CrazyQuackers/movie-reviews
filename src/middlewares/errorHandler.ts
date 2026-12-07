@@ -10,12 +10,18 @@ function isDuplicateKeyError(err: unknown): err is { code: 11000; keyValue?: Rec
   return typeof err === 'object' && err !== null && 'code' in err && err.code === 11000;
 }
 
+/** Raised by express.json() when the body exceeds its size limit. */
+function isBodyTooLargeError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'type' in err && err.type === 'entity.too.large';
+}
+
 /**
  * Turns known non-AppError errors into AppErrors, so routes don't have to catch them:
  * - Mongoose CastError (e.g. an invalid ObjectId in a URL) -> 400
  * - Mongoose ValidationError (schema rules) -> 400 with per-field details
  * - MongoDB duplicate key (unique index) -> 409 (only field names, never the values)
  * - malformed JSON body from express.json() -> 400
+ * - body over the express.json() size limit -> 413
  */
 function toAppError(err: unknown): AppError | undefined {
   if (err instanceof AppError) return err;
@@ -31,6 +37,9 @@ function toAppError(err: unknown): AppError | undefined {
   }
   if (err instanceof SyntaxError && 'body' in err) {
     return AppError.badRequest('Malformed JSON body');
+  }
+  if (isBodyTooLargeError(err)) {
+    return new AppError(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
   }
   return undefined;
 }
